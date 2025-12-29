@@ -1,5 +1,3 @@
-// index.ts
-
 import WebSocket, { WebSocketServer } from 'ws';
 import type { ClientMessage, ServerMessage } from './types';
 import {
