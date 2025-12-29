@@ -48,5 +48,5 @@ export type ServerMessage =
     | { type: 'SHAPE_DELETED'; id: string }
     | { type: 'CONNECTION_DELETED'; id: string }
     | { type: 'USER_JOINED'; clientId: string; username: string }
-    | { type: 'USER_LEFT'; clientId: string }
+    | { type: 'USER_LEFT'; clientId: string; username: string }
     | { type: 'ERROR'; message: string };

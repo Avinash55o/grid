@@ -119,3 +119,7 @@ export function getAllClientsInSession(sessionId: string): string[] {
     if (!session) return [];
     return Object.keys(session.users);
 }
+
+export function getClientSessionId(clientId: string): string | null {
+    return clientSessions.get(clientId) ?? null;
+}
