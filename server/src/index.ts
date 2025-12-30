@@ -17,7 +17,7 @@ import { generateId } from './utils';
 
 const wss = new WebSocketServer({ port: 8080 });
 
-console.log('WebSocket server running on ws://localhost:8080');
+console.log('ws://localhost:8080');
 
 // clientId → WebSocket
 const clients = new Map<string, WebSocket>();
@@ -30,6 +30,8 @@ type BroadcastMessage = Exclude<
 wss.on('connection', (ws) => {
     const clientId = generateId();
     clients.set(clientId, ws);
+
+    console.log('client connected');
 
     ws.on('message', (data) => {
         try {

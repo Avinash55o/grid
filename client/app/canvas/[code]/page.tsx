@@ -2,7 +2,7 @@
 
 import { Canvas } from "@/components/canvas";
 import { Toolbar } from "@/components/toolbar";
-import { ServerMessage, SessionState } from "@/lib/types";
+import { ClientMessage, ServerMessage, SessionState } from "@/lib/types";
 import { createSocket } from "@/lib/ws";
 import { useParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react";
@@ -11,11 +11,29 @@ export default function SessionPage() {
     const params = useParams();
     const sessionId = params.code as string;
 
+    const [connectFrom, setConnectFrom] = useState<string | null>(null);
+
     const [state, setState] = useState<SessionState>({
         shapes: {},
         connections: {},
         users: {},
     });
+
+    const [selected, setSelected] = useState<string | null>(null);
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Delete' && selected) {
+                wsRef.current?.send(JSON.stringify({
+                    type: 'DELETE_SHAPE',
+                    id: selected,
+                } as ClientMessage));
+                setSelected(null);
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [selected]);
 
     const wsRef = useRef<WebSocket | null>(null);
 
@@ -81,7 +99,11 @@ export default function SessionPage() {
     return (
         <div className="flex h-screen bg-neutral-900 text-white">
             <Toolbar ws={wsRef} />
-            <Canvas state={state} ws={wsRef} />
+            <Canvas
+                state={state}
+                ws={wsRef}
+                connectFrom={connectFrom}
+                setConnectFrom={setConnectFrom} />
         </div>
     )
 }

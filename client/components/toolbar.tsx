@@ -1,13 +1,16 @@
-import { ClientMessage, Shape } from "@/lib/types"
-import { randomUUID } from "crypto"
+import { generateId } from "@/app/page";
+import { exportCanvas } from "@/lib/export";
+import { ClientMessage, Shape, ShapeType } from "@/lib/types"
+
+const shapes: ShapeType[] = ['circle', 'rectangle', 'queue', 'database', 'cloud', 'user', 'loadbalancer'];
 
 export function Toolbar({ ws }: {
     ws: React.RefObject<WebSocket | null>
 }) {
-    const addShape = () => {
+    const addShape = (shapeType: ShapeType) => {
         const shape: Shape = {
-            id: randomUUID(),
-            type: 'rectangle',
+            id: generateId(),
+            type: shapeType,
             label: 'New Service',
             x: 100,
             y: 100,
@@ -25,12 +28,28 @@ export function Toolbar({ ws }: {
 
     return (
         <div className="w-56 p-4 border-r border-white/10">
+
+            {
+                shapes.map((shape, index) => (
+                    <button
+                        key={index}
+                        onClick={() => addShape(shape)}
+                        className="w-full bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded"
+                    >
+                        Add {shape.toUpperCase()}
+                    </button>
+                ))
+            }
+
             <button
-                onClick={addShape}
-                className="w-full bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded"
+                onClick={() => {
+                    const el = document.querySelector('svg');
+                    if (el) exportCanvas(el as unknown as HTMLElement);
+                }}
             >
-                Add Rectangle
+                Export PNG
             </button>
+
         </div>
     );
 }
